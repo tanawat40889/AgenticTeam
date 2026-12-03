@@ -13,7 +13,7 @@ Single roles can also be called directly: `agentic-team:planner`, `architect`, `
 
 ## Install on a device
 ```
-/plugin marketplace add <github-user>/ME-AgenticTeam
+/plugin marketplace add tanawat40889/AgenticTeam
 /plugin install agentic-team@me-agentic-team
 ```
 Update: `/plugin marketplace update me-agentic-team`

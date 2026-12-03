@@ -1,0 +1,11 @@
+{
+  "name": "me-agentic-team",
+  "owner": { "name": "ME" },
+  "plugins": [
+    {
+      "name": "agentic-team",
+      "source": "./plugins/agentic-team",
+      "description": "Plan → Architect → Develop → QA (E2E) → Review agent pipeline"
+    }
+  ]
+}

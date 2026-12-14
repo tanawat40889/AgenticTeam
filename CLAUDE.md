@@ -1,0 +1,34 @@
+## Project context
+
+- Purpose: Claude Code plugin `agentic-team` (marketplace `me-agentic-team`, v1.0.0). Runs Plan → Architect → Develop → QA (E2E) → Review on a goal, fully automatic, in any project.
+- Audience: owner's own Claude Code sessions on any device.
+- Stack: Markdown prompt files and JSON manifests only. No code, no build, no test suite.
+- Install (README): `/plugin marketplace add <owner>/AgenticTeam`, then `/plugin install agentic-team@me-agentic-team`. Update: `/plugin marketplace update me-agentic-team`.
+- Use: `/agentic-team:team <goal>`. Single roles callable as `agentic-team:planner`, `architect`, `developer`, `qa-e2e`, `reviewer`.
+- Layout:
+  - `.claude-plugin/marketplace.json`: marketplace entry; points to `./plugins/agentic-team`.
+  - `plugins/agentic-team/.claude-plugin/plugin.json`: name, version, description.
+  - `plugins/agentic-team/commands/team.md`: orchestrator. Pipeline, loop limits, status lines, final report format.
+  - `plugins/agentic-team/agents/`:
+    - `planner.md`: Stage 1, writes plan.md.
+    - `architect.md`: Stage 2, writes architecture.md.
+    - `developer.md`: Stage 3 and fix rounds, writes dev-log.md.
+    - `qa-e2e.md`: Stage 4, writes qa-report.md with PASS/FAIL per AC.
+    - `reviewer.md`: Stage 5, writes review.md with APPROVE or REQUEST_CHANGES.
+  - `README.md`: install and usage.
+- Rules (encoded in prompts):
+  - Orchestrator only dispatches agents via the Agent tool; it never writes product code.
+  - Stages run sequentially. Output file is checked before the next stage; if a stage produced nothing, rerun it once.
+  - Per-run artifacts go to the target project's `.agentic/<YYYYMMDD-HHMM>-<slug>/`. team.md adds `.agentic/` to the target `.gitignore` if one exists and lacks it.
+  - QA FAIL leads to developer fix, then QA again. Max 3 QA rounds.
+  - REQUEST_CHANGES leads to developer fix, then QA, then review. Max 2 review rounds.
+  - Limit hit: status NEEDS HUMAN. No questions mid-run; only an empty goal asks once, then stops.
+  - Never commit or push. The user does that.
+  - Access: planner and architect are read-only on code (may WebSearch/WebFetch). Reviewer is read-only on code. QA writes tests but never fixes product code. Developer writes code and unit tests.
+- Conventions:
+  - Prompt files in English. Output filenames and verdict strings must stay exact; team.md and reviewer depend on them.
+  - Commit titles short: "Area: summary" (e.g., "Agentic team plugin: ...", "README: ...").
+- Versioning: bump `version` in `plugin.json` on every prompt change so `marketplace update` picks it up.
+- Testing: no suite. Manual check: install into a scratch project, run `/agentic-team:team <small goal>`, confirm the run folder and summary.md.
+- Status: v1.0.0 (commit 22aeae8, 2026-12-03). Install path fixed in 2cdfdd7. No TODO markers and no known issues recorded in repo.
+- External services (names only): GitHub (marketplace source).
